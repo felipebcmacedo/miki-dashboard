@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard MIKI BASIC - Controle de Produção</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #faf9f7 0%, #f0efec 100%);
+            color: #2c2c2c;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #8b7355 0%, #6b5b47 100%);
+            color: #faf9f7;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(139, 115, 85, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(139, 115, 85, 0.1);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(139, 115, 85, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .card-icon {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+
+        .card-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .kpi-item {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+        }
+
+        .kpi-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .kpi-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 15px;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .progress-success { background: linear-gradient(90deg, #4CAF50, #45a049); }
+        .progress-warning { background: linear-gradient(90deg, #ff9800, #f57c00); }
+        .progress-danger { background: linear-gradient(90deg, #f44336, #d32f2f); }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .status-item {
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .status-success {
+            background: linear-gradient(135deg, #7ba05b, #6b8f4f);
+            color: white;
+        }
+
+        .status-warning {
+            background: linear-gradient(135deg, #d4a574, #c2956a);
+            color: white;
+        }
+
+        .status-danger {
+            background: linear-gradient(135deg, #c77d7d, #b86f6f);
+            color: white;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e8e4e0;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+            padding: 15px 20px;
+            background: #faf9f7;
+            border-radius: 10px;
+            border-left: 4px solid #8b7355;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -35px;
+            top: 20px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #8b7355;
+        }
+
+        .timeline-item.completed {
+            border-left-color: #7ba05b;
+            background: #f4f6f1;
+        }
+
+        .timeline-item.completed::before {
+            background: #7ba05b;
+        }
+
+        .timeline-item.delayed {
+            border-left-color: #c77d7d;
+            background: #faf6f6;
+        }
+
+        .timeline-item.delayed::before {
+            background: #c77d7d;
+        }
+
+        .chart-container {
+            height: 300px;
+            display: flex;
+            align-items: end;
+            justify-content: space-around;
+            padding: 20px;
+            background: #faf9f7;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .chart-bar {
+            width: 40px;
+            background: linear-gradient(180deg, #8b7355 0%, #6b5b47 100%);
+            border-radius: 5px 5px 0 0;
+            display: flex;
+            align-items: end;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            padding: 10px 5px;
+        }
+
+        .alerts {
+            background: #faf6f0;
+            border: 1px solid #d4a574;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .alert-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            background: rgba(212, 165, 116, 0.1);
+        }
+
+        .alert-icon {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        .input-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .input-group input, .input-group select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        th {
+            background: linear-gradient(135deg, #8b7355 0%, #6b5b47 100%);
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #faf9f7;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌟 DASHBOARD MIKI BASIC</h1>
+        <p>Controle Total do Processo Produtivo | "Vestimos a liberdade de ser criança"</p>
+    </div>
+
+    <div class="container">
+        <!-- KPIs Principais -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">📊</span>
+                <span class="card-title">KPIs Principais</span>
+            </div>
+            <div class="kpi-grid">
+                <div class="kpi-item">
+                    <div class="kpi-value" id="total-pecas">24</div>
+                    <div class="kpi-label">Peças em Produção</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="kpi-value" id="dias-restantes">15</div>
+                    <div class="kpi-label">Dias para Lançamento</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="kpi-value" id="custo-medio">R$ 45</div>
+                    <div class="kpi-label">Custo Médio/Peça</div>
+                </div>
+                <div class="kpi-item">
+                    <div class="kpi-value" id="eficiencia">78%</div>
+                    <div class="kpi-label">Eficiência Geral</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Status da Coleção -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">👗</span>
+                    <span class="card-title">Status da Coleção</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill progress-success" style="width: 65%">65% Concluído</div>
+                </div>
+                <div class="status-grid">
+                    <div class="status-item status-success">8 Finalizadas</div>
+                    <div class="status-item status-warning">12 Em Produção</div>
+                    <div class="status-item status-danger">4 Atrasadas</div>
+                </div>
+            </div>
+
+            <!-- Fornecedores -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🏭</span>
+                    <span class="card-title">Desempenho Fornecedores</span>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-bar" style="height: 90%">9.2</div>
+                    <div class="chart-bar" style="height: 70%">7.8</div>
+                    <div class="chart-bar" style="height: 85%">8.5</div>
+                    <div class="chart-bar" style="height: 60%">6.9</div>
+                    <div class="chart-bar" style="height: 95%">9.1</div>
+                    <div class="chart-bar" style="height: 75%">8.2</div>
+                </div>
+                <p style="text-align: center; color: #666;">Avaliação das 6 Oficinas de Costura</p>
+            </div>
+
+            <!-- Logística -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🚚</span>
+                    <span class="card-title">Controle Logístico</span>
+                </div>
+                <div class="kpi-grid" style="grid-template-columns: 1fr;">
+                    <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee;">
+                        <span>KM esta semana:</span>
+                        <strong>127 km</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee;">
+                        <span>Horas gastas:</span>
+                        <strong>8.5h</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee;">
+                        <span>Custo combustível:</span>
+                        <strong>R$ 89,50</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px 0;">
+                        <span>Economia potencial:</span>
+                        <strong style="color: #7ba05b;">R$ 35,00</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="card" style="grid-column: 1 / -1;">
+                <div class="card-header">
+                    <span class="card-icon">⏱️</span>
+                    <span class="card-title">Timeline da Coleção</span>
+                </div>
+                <div class="timeline">
+                    <div class="timeline-item completed">
+                        <strong>Piloto</strong> - Concluído em 15/Jan
+                        <div style="font-size: 0.9em; color: #666;">Todas as peças aprovadas</div>
+                    </div>
+                    <div class="timeline-item completed">
+                        <strong>Modelagem</strong> - Concluído em 22/Jan
+                        <div style="font-size: 0.9em; color: #666;">24 modelagens finalizadas</div>
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Costura</strong> - Em andamento
+                        <div style="font-size: 0.9em; color: #666;">12 peças nas oficinas</div>
+                    </div>
+                    <div class="timeline-item delayed">
+                        <strong>Controle de Qualidade</strong> - Atraso de 2 dias
+                        <div style="font-size: 0.9em; color: #666;">Aguardando 4 peças</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alertas -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">🚨</span>
+                <span class="card-title">Alertas e Ações Necessárias</span>
+            </div>
+            <div class="alerts">
+                <div class="alert-item">
+                    <span class="alert-icon">⚠️</span>
+                    <span>4 peças estão há mais de 3 dias na Oficina 3 - verificar status</span>
+                </div>
+                <div class="alert-item">
+                    <span class="alert-icon">💰</span>
+                    <span>Custo logístico 23% acima da meta - otimizar rotas</span>
+                </div>
+                <div class="alert-item">
+                    <span class="alert-icon">📅</span>
+                    <span>Próxima etapa de corte deve iniciar em 2 dias</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controle de Peças -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">📋</span>
+                <span class="card-title">Controle Detalhado de Peças</span>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nome</th>
+                            <th>Etapa Atual</th>
+                            <th>Fornecedor</th>
+                            <th>Status</th>
+                            <th>Prazo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>P001</td>
+                            <td>Vestido Floral</td>
+                            <td>Costura</td>
+                            <td>Oficina 2</td>
+                            <td><span style="color: #7ba05b;">✅ No Prazo</span></td>
+                            <td>30/Jan</td>
+                        </tr>
+                        <tr>
+                            <td>P002</td>
+                            <td>Conjunto Linho</td>
+                            <td>Corte</td>
+                            <td>Corte Preciso</td>
+                            <td><span style="color: #d4a574;">🟡 Atenção</span></td>
+                            <td>28/Jan</td>
+                        </tr>
+                        <tr>
+                            <td>P003</td>
+                            <td>Macacão Jeans</td>
+                            <td>Costura</td>
+                            <td>Oficina 5</td>
+                            <td><span style="color: #c77d7d;">🔴 Atrasado</span></td>
+                            <td>26/Jan</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Entrada Rápida de Dados -->
+        <div class="input-section">
+            <h3 style="margin-bottom: 20px; color: #333;">📝 Atualização Rápida</h3>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>Peça:</label>
+                    <select>
+                        <option>Selecione uma peça...</option>
+                        <option>P001 - Vestido Floral</option>
+                        <option>P002 - Conjunto Linho</option>
+                        <option>P003 - Macacão Jeans</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Nova Etapa:</label>
+                    <select>
+                        <option>Selecione a etapa...</option>
+                        <option>Modelagem</option>
+                        <option>Graduação</option>
+                        <option>Digitalização</option>
+                        <option>Corte</option>
+                        <option>Costura</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Fornecedor:</label>
+                    <select>
+                        <option>Selecione o fornecedor...</option>
+                        <option>Oficina 1</option>
+                        <option>Oficina 2</option>
+                        <option>Oficina 3</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Data Prazo:</label>
+                    <input type="date" value="2024-02-01">
+                </div>
+            </div>
+            <button class="btn btn-primary" style="margin-top: 20px;" onclick="atualizarPeca()">
+                Atualizar Status da Peça
+            </button>
+        </div>
+
+        <!-- Análise de Custos -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">💰</span>
+                <span class="card-title">Análise de Custos por Peça</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                <div style="text-align: center; padding: 15px; background: #faf9f7; border-radius: 10px;">
+                    <div style="font-size: 1.5em; font-weight: bold; color: #8b7355;">R$ 12,50</div>
+                    <div style="color: #666;">Material</div>
+                </div>
+                <div style="text-align: center; padding: 15px; background: #faf9f7; border-radius: 10px;">
+                    <div style="font-size: 1.5em; font-weight: bold; color: #8b7355;">R$ 18,00</div>
+                    <div style="color: #666;">Mão de Obra</div>
+                </div>
+                <div style="text-align: center; padding: 15px; background: #faf9f7; border-radius: 10px;">
+                    <div style="font-size: 1.5em; font-weight: bold; color: #8b7355;">R$ 8,50</div>
+                    <div style="color: #666;">Logística</div>
+                </div>
+                <div style="text-align: center; padding: 15px; background: #faf9f7; border-radius: 10px;">
+                    <div style="font-size: 1.5em; font-weight: bold; color: #8b7355;">R$ 6,00</div>
+                    <div style="color: #666;">Overhead</div>
+                </div>
+            </div>
+            <div style="margin-top: 20px; padding: 20px; background: linear-gradient(135deg, #7ba05b 0%, #6b8f4f 100%); color: white; border-radius: 10px; text-align: center;">
+                <div style="font-size: 1.2em;">Custo Total por Peça</div>
+                <div style="font-size: 2.5em; font-weight: bold;">R$ 45,00</div>
+                <div style="font-size: 1em; opacity: 0.9;">Sugestão de venda: R$ 135,00 (margem 200%)</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CONFIGURAÇÃO - URL DA SUA PLANILHA
+        const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwNwa0grk2LTWJC3x0HlW4kFd5oQF4kphnFntlFwZkZrJNy5svW-TyRG_94z92tMqCh/exec';
+        
+        // Função para buscar dados da planilha
+        async function buscarDados() {
+            try {
+                const response = await fetch(WEB_APP_URL);
+                const dados = await response.json();
+                
+                if (dados.erro) {
+                    console.error('Erro na planilha:', dados.mensagem);
+                    return null;
+                }
+                
+                return dados;
+            } catch (error) {
+                console.error('Erro ao buscar dados:', error);
+                return null;
+            }
+        }
+        
+        // Atualizar KPIs principais
+        function atualizarKPIs(dados) {
+            if (!dados || !dados.kpis) return;
+            
+            document.getElementById('total-pecas').textContent = dados.kpis.totalPecas;
+            document.getElementById('dias-restantes').textContent = dados.kpis.diasParaLancamento;
+            document.getElementById('custo-medio').textContent = dados.kpis.custoMedioPeca;
+            document.getElementById('eficiencia').textContent = dados.kpis.eficiencia + '%';
+        }
+        
+        // Atualizar status da coleção
+        function atualizarStatusColecao(dados) {
+            if (!dados || !dados.statusPecas) return;
+            
+            const percentual = dados.statusPecas.percentualConcluido;
+            const progressFill = document.querySelector('.progress-fill');
+            progressFill.style.width = percentual + '%';
+            progressFill.textContent = percentual + '% Concluído';
+            
+            // Atualizar cards de status
+            const statusItems = document.querySelectorAll('.status-item');
+            if (statusItems.length >= 3) {
+                statusItems[0].textContent = dados.statusPecas.finalizadas + ' Finalizadas';
+                statusItems[1].textContent = dados.statusPecas.emProducao + ' Em Produção';
+                statusItems[2].textContent = dados.statusPecas.atrasadas + ' Atrasadas';
+            }
+        }
+        
+        // Atualizar gráfico de fornecedores
+        function atualizarFornecedores(dados) {
+            if (!dados || !dados.fornecedores) return;
+            
+            const chartBars = document.querySelectorAll('.chart-bar');
+            dados.fornecedores.forEach((nota, index) => {
+                if (chartBars[index]) {
+                    const altura = (nota / 10) * 100;
+                    chartBars[index].style.height = altura + '%';
+                    chartBars[index].textContent = nota.toFixed(1);
+                }
+            });
+        }
+        
+        // Atualizar logística
+        function atualizarLogistica(dados) {
+            if (!dados || !dados.logistica) return;
+            
+            const logisticaItems = document.querySelectorAll('.kpi-grid div');
+            if (logisticaItems.length >= 4) {
+                // Procurar pelos elementos corretos
+                document.querySelectorAll('.kpi-grid div').forEach(item => {
+                    if (item.textContent.includes('KM esta semana:')) {
+                        item.innerHTML = `<span>KM esta semana:</span><strong>${dados.logistica.kmSemana} km</strong>`;
+                    }
+                    if (item.textContent.includes('Horas gastas:')) {
+                        item.innerHTML = `<span>Horas gastas:</span><strong>${dados.logistica.horasGastas}h</strong>`;
+                    }
+                    if (item.textContent.includes('Custo combustível:')) {
+                        item.innerHTML = `<span>Custo combustível:</span><strong>${dados.logistica.custoSemana}</strong>`;
+                    }
+                    if (item.textContent.includes('Economia potencial:')) {
+                        item.innerHTML = `<span>Economia potencial:</span><strong style="color: #7ba05b;">${dados.logistica.economiaPotencial}</strong>`;
+                    }
+                });
+            }
+        }
+        
+        // Atualizar timeline
+        function atualizarTimeline(dados) {
+            if (!dados || !dados.timeline) return;
+            
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            dados.timeline.forEach((item, index) => {
+                if (timelineItems[index]) {
+                    timelineItems[index].className = `timeline-item ${item.status}`;
+                    timelineItems[index].innerHTML = `
+                        <strong>${item.etapa}</strong> - ${item.data}
+                        <div style="font-size: 0.9em; color: #666;">${item.descricao}</div>
+                    `;
+                }
+            });
+        }
+        
+        // Atualizar alertas
+        function atualizarAlertas(dados) {
+            if (!dados || !dados.alertas) return;
+            
+            const alertsContainer = document.querySelector('.alerts');
+            alertsContainer.innerHTML = '';
+            
+            dados.alertas.forEach(alerta => {
+                const alertItem = document.createElement('div');
+                alertItem.className = 'alert-item';
+                alertItem.innerHTML = `
+                    <span class="alert-icon">⚠️</span>
+                    <span>${alerta}</span>
+                `;
+                alertsContainer.appendChild(alertItem);
+            });
+        }
+        
+        // Atualizar tabela de peças
+        function atualizarTabelaPecas(dados) {
+            if (!dados || !dados.pecasDetalhadas) return;
+            
+            const tbody = document.querySelector('tbody');
+            tbody.innerHTML = '';
+            
+            dados.pecasDetalhadas.forEach(peca => {
+                const tr = document.createElement('tr');
+                const statusColor = peca.status === 'No Prazo' ? '#7ba05b' : 
+                                   peca.status === 'Atenção' ? '#d4a574' : '#c77d7d';
+                const statusIcon = peca.status === 'No Prazo' ? '✅' : 
+                                  peca.status === 'Atenção' ? '🟡' : '🔴';
+                
+                tr.innerHTML = `
+                    <td>${peca.codigo}</td>
+                    <td>${peca.nome}</td>
+                    <td>${peca.etapaAtual}</td>
+                    <td>${peca.fornecedor}</td>
+                    <td><span style="color: ${statusColor};">${statusIcon} ${peca.status}</span></td>
+                    <td>${peca.prazo}</td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+        }
+        
+        // Atualizar custos
+        function atualizarCustos(dados) {
+            if (!dados || !dados.custos) return;
+            
+            const custosItems = document.querySelectorAll('[style*="background: #faf9f7; border-radius: 10px;"] div');
+            if (custosItems.length >= 4) {
+                custosItems[0].textContent = dados.custos.material;
+                custosItems[2].textContent = dados.custos.maoObra;
+                custosItems[4].textContent = dados.custos.logisticaUnitaria;
+                custosItems[6].textContent = dados.custos.overhead;
+            }
+            
+            // Atualizar custo total
+            const custoTotal = document.querySelector('[style*="font-size: 2.5em; font-weight: bold;"]');
+            if (custoTotal) {
+                custoTotal.textContent = dados.custos.total;
+            }
+            
+            const precoSugerido = document.querySelector('[style*="font-size: 1em; opacity: 0.9;"]');
+            if (precoSugerido) {
+                precoSugerido.textContent = `Sugestão de venda: ${dados.custos.precoSugerido} (margem 200%)`;
+            }
+        }
+        
+        // Função principal de atualização
+        async function atualizarDashboard() {
+            const dados = await buscarDados();
+            
+            if (!dados) {
+                console.log('Não foi possível carregar os dados da planilha');
+                return;
+            }
+            
+            console.log('Dados carregados:', dados);
+            
+            // Atualizar todas as seções
+            atualizarKPIs(dados);
+            atualizarStatusColecao(dados);
+            atualizarFornecedores(dados);
+            atualizarLogistica(dados);
+            atualizarTimeline(dados);
+            atualizarAlertas(dados);
+            atualizarTabelaPecas(dados);
+            atualizarCustos(dados);
+            
+            // Mostrar última atualização
+            console.log('Dashboard atualizado:', dados.ultimaAtualizacao);
+        }
+        
+        function atualizarPeca() {
+            alert('Para atualizar peças, edite diretamente na planilha Google Sheets. O dashboard será atualizado automaticamente! ✅');
+            // Atualizar dashboard após 2 segundos
+            setTimeout(atualizarDashboard, 2000);
+        }
+
+        // Inicializar dashboard
+        async function inicializarDashboard() {
+            console.log('Inicializando dashboard...');
+            await atualizarDashboard();
+            
+            // Atualizar automaticamente a cada 2 minutos
+            setInterval(atualizarDashboard, 120000);
+        }
+
+        // Executar quando página carregar
+        window.addEventListener('load', inicializarDashboard);
+        
+        // Animação de entrada
+        window.addEventListener('load', function() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    card.style.transition = 'all 0.5s ease';
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 100);
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>
